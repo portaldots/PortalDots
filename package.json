@@ -54,13 +54,13 @@
         "marked": "^18.1.1",
         "md-editor-v3": "^7.0.0",
         "turbolinks": "^5.2.0",
-        "vue": "^3.5.44",
+        "vue": "^3.5.46",
         "vue-global-events": "^3.0.1",
         "vuedraggable": "^4.1.0",
         "vuex": "^4.1.0",
         "xss": "^1.0.15"
     },
     "resolutions": {
-        "vue": "^3.5.44"
+        "vue": "^3.5.46"
     }
 }
