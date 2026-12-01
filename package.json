@@ -38,7 +38,7 @@
         "lodash": "^4.17.23",
         "sass": "^1.105.0",
         "vite": "^8.3.5",
-        "vue-eslint-parser": "^10.3.0"
+        "vue-eslint-parser": "^10.4.2"
     },
     "dependencies": {
         "@codemirror/state": "^6.5.2",
