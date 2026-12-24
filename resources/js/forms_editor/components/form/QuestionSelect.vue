@@ -88,7 +88,7 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.custom-select {
+.form-select {
   appearance: none;
   background: $color-bg-form-control;
   border-bottom: 0;
