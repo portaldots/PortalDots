@@ -5,17 +5,21 @@
 @section('top_alert_props', 'container-fluid')
 
 @section('content')
-    <data-grid api-url="{{ route('staff.permissions.api') }}" v-bind:key-translations="{
-                            id: 'ユーザーID',
-                            name: '名前',
-                            student_id: '{{ config('portal.student_id_name') }}',
-                            name_family: '姓',
-                            name_family_yomi: '姓(よみ)',
-                            name_given: '名',
-                            name_given_yomi: '名(よみ)',
-                            is_admin: '管理者',
-                            permissions: '割り当てられた権限',
-                        }">
+    @php
+        $key_translations = [
+            'id' => 'ユーザーID',
+            'name' => '名前',
+            'student_id' => (string) config('portal.student_id_name'),
+            'name_family' => '姓',
+            'name_family_yomi' => '姓(よみ)',
+            'name_given' => '名',
+            'name_given_yomi' => '名(よみ)',
+            'is_admin' => '管理者',
+            'permissions' => '割り当てられた権限',
+        ];
+    @endphp
+    <data-grid api-url="{{ route('staff.permissions.api') }}"
+        v-bind:key-translations="{{ json_encode($key_translations) }}">
         <template v-slot:activities="{ row }">
             <icon-button
                 v-bind:href="`{{ route('staff.permissions.edit', ['user' => '__USER__']) }}`.replace('__USER__', row['id'])"

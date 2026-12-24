@@ -42,26 +42,32 @@
             @markdown($form->description)
         </div>
     </app-header>
+    @php
+        $key_translations = [
+            'id' => '回答ID',
+            'circle_id' => '提出した企画',
+            'circle_id.id' => '企画ID',
+            'circle_id.name' => '企画名',
+            'circle_id.name_yomi' => '企画名(よみ)',
+            'circle_id.group_name' => '企画を出店する団体の名称',
+            'circle_id.group_name_yomi' => '企画を出店する団体の名称(よみ)',
+            'circle_id.submitted_at' => '参加登録提出日時',
+            'circle_id.status_set_at' => '登録受理状況設定日時',
+            'circle_id.created_at' => '作成日時',
+            'circle_id.updated_at' => '更新日時',
+            'circle_id.notes' => 'スタッフ用メモ',
+            'created_at' => '作成日時',
+            'updated_at' => '更新日時',
+        ];
+        if (isset($form)) {
+            foreach ($form->questions as $question) {
+                $key_translations[App\GridMakers\AnswersGridMaker::FORM_QUESTIONS_KEY_PREFIX . $question->id] =
+                    (string) $question->name;
+            }
+        }
+    @endphp
     <data-grid api-url="{{ route('staff.forms.answers.api', ['form' => $form]) }}"
-        v-bind:key-translations="{
-            id: '回答ID',
-            circle_id: '提出した企画',
-            'circle_id.id': '企画ID',
-            'circle_id.name': '企画名',
-            'circle_id.name_yomi': '企画名(よみ)',
-            'circle_id.group_name': '企画を出店する団体の名称',
-            'circle_id.group_name_yomi': '企画を出店する団体の名称(よみ)',
-            'circle_id.submitted_at': '参加登録提出日時',
-            'circle_id.status_set_at': '登録受理状況設定日時',
-            'circle_id.created_at': '作成日時',
-            'circle_id.updated_at': '更新日時',
-            'circle_id.notes': 'スタッフ用メモ',
-            created_at: '作成日時',
-            updated_at: '更新日時',
-            @if (isset($form)) @foreach ($form->questions as $question)
-                    {{ App\GridMakers\AnswersGridMaker::FORM_QUESTIONS_KEY_PREFIX . $question->id }}: '{{ $question->name }}',
-                @endforeach @endif
-        }">
+        v-bind:key-translations="{{ json_encode($key_translations) }}">
         <template v-slot:toolbar>
             <a class="btn is-primary" href="{{ route('staff.forms.answers.create', ['form' => $form]) }}">
                 <i class="fas fa-plus fa-fw"></i>

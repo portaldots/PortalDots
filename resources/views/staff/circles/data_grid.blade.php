@@ -24,54 +24,63 @@
         </app-header>
     @endisset
 
+    @php
+        $key_translations = [
+            'id' => '企画ID',
+            'participation_type_id' => '参加種別',
+            'participation_type_id.id' => '参加種別ID',
+            'participation_type_id.name' => '参加種別名',
+            'participation_type_id.users_count_min' => 'メンバー最小人数',
+            'participation_type_id.users_count_max' => 'メンバー最大人数',
+            'participation_type_id.created_at' => '作成日時',
+            'participation_type_id.updated_at' => '更新日時',
+            'name' => '企画名',
+            'name_yomi' => '企画名(よみ)',
+            'group_name' => '企画を出店する団体の名称',
+            'group_name_yomi' => '企画を出店する団体の名称(よみ)',
+            'places' => '使用場所',
+            'tags' => 'タグ',
+        ];
+        if (isset($participation_type)) {
+            foreach ($participation_type->form->questions as $question) {
+                $key_translations[
+                    App\GridMakers\CirclesGridMaker::PARTICIPATION_FORM_QUESTIONS_KEY_PREFIX . $question->id
+                ] = (string) $question->name;
+            }
+        }
+        $key_translations += [
+            'submitted_at' => '参加登録提出日時',
+            'status' => '登録受理状況',
+            'status.rejected' => '不受理',
+            'status.approved' => '受理',
+            'status.NULL' => '確認中',
+            'status_set_at' => '登録受理状況設定日時',
+            'status_set_by' => '登録受理状況設定ユーザー',
+            'status_set_by.id' => 'ユーザーID',
+            'status_set_by.student_id' => (string) config('portal.student_id_name'),
+            'status_set_by.name_family' => '姓',
+            'status_set_by.name_family_yomi' => '姓(よみ)',
+            'status_set_by.name_given' => '名',
+            'status_set_by.name_given_yomi' => '名(よみ)',
+            'status_set_by.email' => '連絡先メールアドレス',
+            'status_set_by.tel' => '電話番号',
+            'status_set_by.is_staff' => 'スタッフ',
+            'status_set_by.is_admin' => '管理者',
+            'status_set_by.email_verified_at' => 'メール認証',
+            'status_set_by.univemail_verified_at' => '本人確認',
+            'status_set_by.notes' => 'スタッフ用メモ',
+            'status_set_by.created_at' => '作成日時',
+            'status_set_by.updated_at' => '更新日時',
+            'created_at' => '作成日時',
+            'updated_at' => '更新日時',
+            'notes' => 'スタッフ用メモ',
+        ];
+    @endphp
     <data-grid
         api-url="{{ isset($participation_type)
             ? route('staff.circles.participation_types.api', ['participation_type' => $participation_type])
             : route('staff.circles.api') }}"
-        v-bind:key-translations="{
-            id: '企画ID',
-            participation_type_id: '参加種別',
-            'participation_type_id.id': '参加種別ID',
-            'participation_type_id.name': '参加種別名',
-            'participation_type_id.users_count_min': 'メンバー最小人数',
-            'participation_type_id.users_count_max': 'メンバー最大人数',
-            'participation_type_id.created_at': '作成日時',
-            'participation_type_id.updated_at': '更新日時',
-            name: '企画名',
-            name_yomi: '企画名(よみ)',
-            group_name: '企画を出店する団体の名称',
-            group_name_yomi: '企画を出店する団体の名称(よみ)',
-            places: '使用場所',
-            tags: 'タグ',
-            @if (isset($participation_type)) @foreach ($participation_type->form->questions as $question)
-                    {{ App\GridMakers\CirclesGridMaker::PARTICIPATION_FORM_QUESTIONS_KEY_PREFIX . $question->id }}: '{{ $question->name }}',
-                @endforeach @endif
-            submitted_at: '参加登録提出日時',
-            status: '登録受理状況',
-            'status.rejected': '不受理',
-            'status.approved': '受理',
-            'status.NULL': '確認中',
-            status_set_at: '登録受理状況設定日時',
-            status_set_by: '登録受理状況設定ユーザー',
-            'status_set_by.id': 'ユーザーID',
-            'status_set_by.student_id': '{{ config('portal.student_id_name') }}',
-            'status_set_by.name_family': '姓',
-            'status_set_by.name_family_yomi': '姓(よみ)',
-            'status_set_by.name_given': '名',
-            'status_set_by.name_given_yomi': '名(よみ)',
-            'status_set_by.email': '連絡先メールアドレス',
-            'status_set_by.tel': '電話番号',
-            'status_set_by.is_staff': 'スタッフ',
-            'status_set_by.is_admin': '管理者',
-            'status_set_by.email_verified_at': 'メール認証',
-            'status_set_by.univemail_verified_at': '本人確認',
-            'status_set_by.notes': 'スタッフ用メモ',
-            'status_set_by.created_at': '作成日時',
-            'status_set_by.updated_at': '更新日時',
-            created_at: '作成日時',
-            updated_at: '更新日時',
-            notes: 'スタッフ用メモ',
-        }">
+        v-bind:key-translations="{{ json_encode($key_translations) }}">
         <template v-slot:toolbar>
             <a class="btn is-primary"
                 href="{{ route('staff.circles.create', ['participation_type' => isset($participation_type) ? $participation_type->id : null]) }}">
