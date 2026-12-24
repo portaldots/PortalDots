@@ -14,5 +14,10 @@
   "devDependencies": {
     "esbuild": "^0.25.0",
     "http-server": "^14.1.1"
+  },
+  "overrides": {
+    "isomorphic-git": "^1.38.8",
+    "follow-redirects": "^1.16.2",
+    "semver": "^7.8.6"
   }
 }
