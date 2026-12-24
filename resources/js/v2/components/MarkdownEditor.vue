@@ -11,6 +11,10 @@
       :theme="colorScheme"
       :sanitize="sanitizeHtml"
       no-iconfont
+      no-katex
+      no-mermaid
+      no-echarts
+      no-highlight
       ref="editorRef"
     >
       <template #defToolbars>

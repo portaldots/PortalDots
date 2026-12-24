@@ -1,8 +1,18 @@
 import xss from "xss";
 
-const { filterXSS, getDefaultWhiteList, safeAttrValue } = xss;
+const { filterXSS, getDefaultWhiteList, getDefaultCSSWhiteList, safeAttrValue } = xss;
 
-const COMMON_SAFE_ATTRS = ["id", "class", "title", "dir", "lang", "style", "data-line"];
+const CSS_WHITE_LIST = {
+  ...getDefaultCSSWhiteList(),
+  display: true,
+  visibility: true,
+  opacity: true,
+  overflow: true,
+  "overflow-x": true,
+  "overflow-y": true,
+};
+
+const COMMON_SAFE_ATTRS = ["id", "class", "title", "dir", "lang", "style", "hidden", "data-line"];
 
 function buildWhiteList() {
   const base = getDefaultWhiteList();
@@ -59,6 +69,9 @@ function isAllowedGeneralUrl(value) {
 export default function sanitizeMarkdownHtml(html) {
   return filterXSS(html || "", {
     whiteList: WHITE_LIST,
+    css: {
+      whiteList: CSS_WHITE_LIST,
+    },
     stripIgnoreTag: true,
     stripIgnoreTagBody: ["script", "style"],
     onTagAttr(tag, name, value) {

@@ -7,6 +7,7 @@ namespace App\Services\Utils;
 use App;
 use cebe\markdown\GithubMarkdown as Parser;
 use HTMLPurifier;
+use HTMLPurifier_AttrDef_HTML_Bool;
 use HTMLPurifier_Config;
 
 class ParseMarkdownService
@@ -37,10 +38,13 @@ class ParseMarkdownService
             // 定義キャッシュをファイルに書き出さない（storage の書込権限に依存させない）
             $config->set('Cache.DefinitionImpl', null);
             $config->set('HTML.DefinitionID', 'portaldots-markdown');
-            $config->set('HTML.DefinitionRev', 1);
+            $config->set('HTML.DefinitionRev', 2);
             $config->set('Attr.AllowedFrameTargets', ['_blank']);
-            // 既存本文のページ内リンク用 id 属性を維持する
+            // 既存本文のページ内リンク用 id 属性（日本語・数字始まりを含む）を維持する
             $config->set('Attr.EnableID', true);
+            $config->set('Attr.ID.HTML5', true);
+            // 既存本文の display:none / visibility:hidden 等による非表示指定を維持する
+            $config->set('CSS.AllowTricky', true);
             // 既存本文の外部埋め込み iframe（YouTube / Google マップ等）を http(s) に限定して許可する
             $config->set('HTML.SafeIframe', true);
             $config->set('URI.SafeIframeRegexp', '%^https?://%');
@@ -53,6 +57,7 @@ class ParseMarkdownService
 
             $def = $config->maybeGetRawHTMLDefinition();
             if ($def !== null) {
+                $def->info_global_attr['hidden'] = new HTMLPurifier_AttrDef_HTML_Bool('hidden');
                 $def->addAttribute('iframe', 'allowfullscreen', 'Bool#allowfullscreen');
                 $def->addAttribute('iframe', 'loading', 'Enum#lazy,eager');
                 $def->addAttribute(
@@ -93,7 +98,7 @@ class ParseMarkdownService
                 $def->addElement('details', 'Block', 'Flow', 'Common', [
                     'open' => 'Bool',
                 ]);
-                $def->addElement('summary', 'Block', 'Inline', 'Common');
+                $def->addElement('summary', 'Block', 'Flow', 'Common');
                 $def->addElement('figure', 'Block', 'Flow', 'Common');
                 $def->addElement('figcaption', 'Block', 'Flow', 'Common');
                 $def->addElement('section', 'Block', 'Flow', 'Common');
