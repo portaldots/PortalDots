@@ -43,7 +43,8 @@ class DownloadZipAction extends Controller
 
         try {
             $zip_path = $this->downloadZipService->makeZip($form, $uploaded_file_paths);
-            return response()->download($zip_path)->deleteFileAfterSend(true);
+            $download_filename = 'uploads_' . $form->id . '_' . now()->format('Y-m-d_H-i-s') . '.zip';
+            return response()->download($zip_path, $download_filename)->deleteFileAfterSend(true);
         } catch (NoDownloadFileExistException $e) {
             return back()
                 ->with('topAlert.title', 'ダウンロードできるファイルはありません');

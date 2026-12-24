@@ -56,6 +56,11 @@ class DownloadZipActionTest extends TestCase
             ->post(route('staff.forms.answers.uploads.download_zip', ['form' => $this->form]));
 
         $response->assertOk();
+        $prefix = preg_quote('uploads_' . $this->form->id . '_', '/');
+        $this->assertMatchesRegularExpression(
+            '/^attachment; filename="?' . $prefix . '\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\.zip"?$/',
+            (string) $response->headers->get('content-disposition')
+        );
 
         ob_start();
         try {
