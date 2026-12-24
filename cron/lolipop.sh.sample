@@ -1,2 +1,5 @@
 #!/bin/sh
+# PortalDots 5.x（Laravel 13）は PHP 8.3 以上が必要です。
+# 5.0.2 以前からアップデートする場合、ZIP 上書きでは設置済みの cron スクリプトは更新されないため、
+# Web 側の PHP バージョン切替とあわせて、このファイルの PHP パス（例: php8.0 → php8.3）も必ず変更してください。
 /usr/local/bin/php8.3 PortalDotsのフォルダ/artisan schedule:run
