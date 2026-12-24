@@ -9,6 +9,7 @@
       :toolbars="toolbars"
       :footers="footers"
       :theme="colorScheme"
+      :sanitize="sanitizeHtml"
       no-iconfont
       ref="editorRef"
     >
@@ -38,8 +39,14 @@ import { MdEditor, NormalToolbar, config } from "md-editor-v3";
 import "md-editor-v3/lib/style.css";
 import JA_JP from "@vavt/md-editor-extension/dist/locale/jp-JP";
 import MarkdownEditorIcons from "./MarkdownEditorIcons.vue";
+import sanitizeMarkdownHtml from "../utils/sanitizeMarkdownHtml";
 
 config({
+  // 公開画面（ParseMarkdownService）と同じく安全な HTML をプレビュー描画するため有効化し、
+  // 必ず sanitizeMarkdownHtml を通して危険な要素・属性を除去する
+  markdownItConfig(mdit) {
+    mdit.set({ html: true });
+  },
   editorConfig: {
     languageUserDefined: {
       "ja-JP": {
@@ -149,6 +156,9 @@ export default {
     },
     togglePreview() {
       this.$refs.editorRef.togglePreview();
+    },
+    sanitizeHtml(html) {
+      return sanitizeMarkdownHtml(html);
     },
   },
 };
