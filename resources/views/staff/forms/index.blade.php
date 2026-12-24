@@ -63,8 +63,8 @@
             <template v-if="keyName === 'name' || keyName === 'id'">
                 {{-- ID・フォーム名 --}}
                 <a
-                    v-bind:href="`{{ route('staff.forms.answers.index', ['form' => '__FORM__']) }}`.replace('__FORM__', row['id'])">
-                    @{{ row[keyName] }}
+                    v-bind:href="`{{ route('staff.forms.answers.index', ['form' => '__FORM__']) }}`.replace('__FORM__', row['id'])"
+                    v-text="row[keyName]">
                 </a>
             </template>
             <template v-else-if="keyName === 'audience'">
@@ -76,7 +76,7 @@
                 {{-- 閲覧可能なタグ --}}
                 <template v-for="tag in row[keyName]" v-bind:key="tag.id">
                     <app-badge primary strong>
-                        @{{ tag.name }}
+                        <span v-text="tag.name"></span>
                     </app-badge>&nbsp;
                 </template>
                 <span class="text-muted" v-if="row[keyName].length === 0">
@@ -90,7 +90,7 @@
                 -
             </template>
             <template v-else>
-                @{{ row[keyName] }}
+                <span v-text="row[keyName]"></span>
             </template>
         </template>
     </data-grid>

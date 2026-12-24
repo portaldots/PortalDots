@@ -24,54 +24,63 @@
         </app-header>
     @endisset
 
+    @php
+        $key_translations = [
+            'id' => '企画ID',
+            'participation_type_id' => '参加種別',
+            'participation_type_id.id' => '参加種別ID',
+            'participation_type_id.name' => '参加種別名',
+            'participation_type_id.users_count_min' => 'メンバー最小人数',
+            'participation_type_id.users_count_max' => 'メンバー最大人数',
+            'participation_type_id.created_at' => '作成日時',
+            'participation_type_id.updated_at' => '更新日時',
+            'name' => '企画名',
+            'name_yomi' => '企画名(よみ)',
+            'group_name' => '企画を出店する団体の名称',
+            'group_name_yomi' => '企画を出店する団体の名称(よみ)',
+            'places' => '使用場所',
+            'tags' => 'タグ',
+        ];
+        if (isset($participation_type)) {
+            foreach ($participation_type->form->questions as $question) {
+                $key_translations[
+                    App\GridMakers\CirclesGridMaker::PARTICIPATION_FORM_QUESTIONS_KEY_PREFIX . $question->id
+                ] = (string) $question->name;
+            }
+        }
+        $key_translations += [
+            'submitted_at' => '参加登録提出日時',
+            'status' => '登録受理状況',
+            'status.rejected' => '不受理',
+            'status.approved' => '受理',
+            'status.NULL' => '確認中',
+            'status_set_at' => '登録受理状況設定日時',
+            'status_set_by' => '登録受理状況設定ユーザー',
+            'status_set_by.id' => 'ユーザーID',
+            'status_set_by.student_id' => (string) config('portal.student_id_name'),
+            'status_set_by.name_family' => '姓',
+            'status_set_by.name_family_yomi' => '姓(よみ)',
+            'status_set_by.name_given' => '名',
+            'status_set_by.name_given_yomi' => '名(よみ)',
+            'status_set_by.email' => '連絡先メールアドレス',
+            'status_set_by.tel' => '電話番号',
+            'status_set_by.is_staff' => 'スタッフ',
+            'status_set_by.is_admin' => '管理者',
+            'status_set_by.email_verified_at' => 'メール認証',
+            'status_set_by.univemail_verified_at' => '本人確認',
+            'status_set_by.notes' => 'スタッフ用メモ',
+            'status_set_by.created_at' => '作成日時',
+            'status_set_by.updated_at' => '更新日時',
+            'created_at' => '作成日時',
+            'updated_at' => '更新日時',
+            'notes' => 'スタッフ用メモ',
+        ];
+    @endphp
     <data-grid
         api-url="{{ isset($participation_type)
             ? route('staff.circles.participation_types.api', ['participation_type' => $participation_type])
             : route('staff.circles.api') }}"
-        v-bind:key-translations="{
-            id: '企画ID',
-            participation_type_id: '参加種別',
-            'participation_type_id.id': '参加種別ID',
-            'participation_type_id.name': '参加種別名',
-            'participation_type_id.users_count_min': 'メンバー最小人数',
-            'participation_type_id.users_count_max': 'メンバー最大人数',
-            'participation_type_id.created_at': '作成日時',
-            'participation_type_id.updated_at': '更新日時',
-            name: '企画名',
-            name_yomi: '企画名(よみ)',
-            group_name: '企画を出店する団体の名称',
-            group_name_yomi: '企画を出店する団体の名称(よみ)',
-            places: '使用場所',
-            tags: 'タグ',
-            @if (isset($participation_type)) @foreach ($participation_type->form->questions as $question)
-                    {{ App\GridMakers\CirclesGridMaker::PARTICIPATION_FORM_QUESTIONS_KEY_PREFIX . $question->id }}: '{{ $question->name }}',
-                @endforeach @endif
-            submitted_at: '参加登録提出日時',
-            status: '登録受理状況',
-            'status.rejected': '不受理',
-            'status.approved': '受理',
-            'status.NULL': '確認中',
-            status_set_at: '登録受理状況設定日時',
-            status_set_by: '登録受理状況設定ユーザー',
-            'status_set_by.id': 'ユーザーID',
-            'status_set_by.student_id': '{{ config('portal.student_id_name') }}',
-            'status_set_by.name_family': '姓',
-            'status_set_by.name_family_yomi': '姓(よみ)',
-            'status_set_by.name_given': '名',
-            'status_set_by.name_given_yomi': '名(よみ)',
-            'status_set_by.email': '連絡先メールアドレス',
-            'status_set_by.tel': '電話番号',
-            'status_set_by.is_staff': 'スタッフ',
-            'status_set_by.is_admin': '管理者',
-            'status_set_by.email_verified_at': 'メール認証',
-            'status_set_by.univemail_verified_at': '本人確認',
-            'status_set_by.notes': 'スタッフ用メモ',
-            'status_set_by.created_at': '作成日時',
-            'status_set_by.updated_at': '更新日時',
-            created_at: '作成日時',
-            updated_at: '更新日時',
-            notes: 'スタッフ用メモ',
-        }">
+        v-bind:key-translations="{{ json_encode($key_translations) }}">
         <template v-slot:toolbar>
             <a class="btn is-primary"
                 href="{{ route('staff.circles.create', ['participation_type' => isset($participation_type) ? $participation_type->id : null]) }}">
@@ -121,13 +130,13 @@
         <template v-slot:td="{ row, keyName }">
             <template v-if="keyName === 'participation_type_id' && row[keyName]">
                 {{-- 参加種別 --}}
-                @{{ row[keyName].name }}(ID:@{{ row[keyName].id }})
+                <span v-text="row[keyName].name"></span>(ID:<span v-text="row[keyName].id"></span>)
             </template>
             <template v-else-if="keyName === 'places'">
                 {{-- 使用場所 --}}
                 <template v-for="place in row[keyName]" v-bind:key="place.id">
                     <app-badge primary strong>
-                        @{{ place.name }}
+                        <span v-text="place.name"></span>
                     </app-badge>&nbsp;
                 </template>
             </template>
@@ -135,7 +144,7 @@
                 {{-- タグ --}}
                 <template v-for="tag in row[keyName]" v-bind:key="tag.id">
                     <app-badge primary strong>
-                        @{{ tag.name }}
+                        <span v-text="tag.name"></span>
                     </app-badge>&nbsp;
                 </template>
             </template>
@@ -144,16 +153,16 @@
                 {{-- カスタムフォームへの回答 --}}
                 <template v-if="row[keyName] && row[keyName].table_cells">
                     <div v-for="cell in row[keyName].table_cells" v-bind:key="cell.row + cell.column">
-                        @{{ cell.label }}:
-                        <a v-if="cell.file_url" v-bind:href="cell.file_url" target="_blank" rel="noopener noreferrer">@{{ cell.text }}</a>
-                        <span v-else style="white-space: pre-wrap">@{{ cell.text }}</span>
+                        <span v-text="cell.label"></span>:
+                        <a v-if="cell.file_url" v-bind:href="cell.file_url" target="_blank" rel="noopener noreferrer" v-text="cell.text"></a>
+                        <span v-else style="white-space: pre-wrap" v-text="cell.text"></span>
                     </div>
                 </template>
                 <template v-if="row[keyName] && row[keyName].file_url">
                     <a v-bind:href="row[keyName].file_url" target="_blank" rel="noopener noreferrer">表示</a>
                 </template>
                 <template v-else-if="row[keyName] && row[keyName].join">
-                    @{{ row[keyName].join(', ') }}
+                    <span v-text="row[keyName].join(', ')"></span>
                 </template>
             </template>
             <template v-else-if="keyName === 'status'">
@@ -164,9 +173,9 @@
             </template>
             <template v-else-if="keyName === 'status_set_by' && row[keyName]">
                 {{-- 登録受理状況設定ユーザー --}}
-                @{{ row[keyName].name_family }} @{{ row[keyName].name_given }}
-                (@{{ row[keyName].student_id }} •
-                ID : @{{ row[keyName].id }})
+                <span v-text="row[keyName].name_family"></span> <span v-text="row[keyName].name_given"></span>
+                (<span v-text="row[keyName].student_id"></span> •
+                ID : <span v-text="row[keyName].id"></span>)
             </template>
             <template v-else-if="row[keyName] === true">
                 <strong>はい</strong>
@@ -175,7 +184,7 @@
                 -
             </template>
             <template v-else>
-                @{{ row[keyName] }}
+                <span v-text="row[keyName]"></span>
             </template>
         </template>
     </data-grid>

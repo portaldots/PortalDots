@@ -30,7 +30,7 @@
             <template v-if="keyName === 'circle_id'">
                 {{-- 企画 --}}
                 <template v-if="row[keyName]">
-                    <b>@{{ row[keyName].name }}</b> — @{{ row[keyName].group_name }}
+                    <b v-text="row[keyName].name"></b> — <span v-text="row[keyName].group_name"></span>
                 </template>
             </template>
             <template v-else-if="keyName === 'status'">
@@ -41,14 +41,14 @@
             </template>
             <template v-else-if="keyName === 'assignee_id'">
                 {{-- 担当者 --}}
-                @{{ row[keyName] ? row[keyName].name : '未設定' }}
+                <span v-text="row[keyName] ? row[keyName].name : '未設定'"></span>
             </template>
             <template v-else-if="keyName === 'user_id'">
                 {{-- 企画に所属していない送信者 --}}
-                @{{ row[keyName] ? row[keyName].name : '' }}
+                <span v-text="row[keyName] ? row[keyName].name : ''"></span>
             </template>
             <template v-else>
-                @{{ row[keyName] }}
+                <span v-text="row[keyName]"></span>
             </template>
         </template>
         <template v-slot:activities="{ row }">

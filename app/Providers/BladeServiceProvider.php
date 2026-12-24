@@ -34,9 +34,10 @@ class BladeServiceProvider extends ServiceProvider
         });
 
         // 渡された引数の文字列をMarkdownとして解釈し、
-        // HTMLに変換した文字列を表示する
+        // HTMLに変換した文字列を表示する（Vue のインDOMコンパイル対象外とするため v-pre で囲む）
         Blade::directive('markdown', function ($expression) {
-            return "<?php echo App\Services\Utils\ParseMarkdownService::render($expression); ?>";
+            return "<?php \$__pdMarkdown = App\\Services\\Utils\\ParseMarkdownService::render($expression);"
+                . " echo \$__pdMarkdown === '' ? '' : '<div v-pre>' . \$__pdMarkdown . '</div>'; ?>";
         });
 
         // 渡された引数の文字列を先頭100文字のみのこし、

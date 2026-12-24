@@ -43,7 +43,7 @@
             </form-with-confirm>
         </template>
         <template v-slot:td="{ row, keyName }">
-            @{{ row[keyName] }}
+            <span v-text="row[keyName]"></span>
         </template>
     </data-grid>
 @endsection
