@@ -9,7 +9,12 @@
       :toolbars="toolbars"
       :footers="footers"
       :theme="colorScheme"
+      :sanitize="sanitizeHtml"
       no-iconfont
+      no-katex
+      no-mermaid
+      no-echarts
+      no-highlight
       ref="editorRef"
     >
       <template #defToolbars>
@@ -38,6 +43,7 @@ import { MdEditor, NormalToolbar, config } from "md-editor-v3";
 import "md-editor-v3/lib/style.css";
 import JA_JP from "@vavt/md-editor-extension/dist/locale/jp-JP";
 import MarkdownEditorIcons from "./MarkdownEditorIcons.vue";
+import sanitizeMarkdownHtml from "../utils/sanitizeMarkdownHtml";
 
 config({
   editorConfig: {
@@ -149,6 +155,9 @@ export default {
     },
     togglePreview() {
       this.$refs.editorRef.togglePreview();
+    },
+    sanitizeHtml(html) {
+      return sanitizeMarkdownHtml(html);
     },
   },
 };
