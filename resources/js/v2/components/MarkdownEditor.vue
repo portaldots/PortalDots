@@ -15,7 +15,7 @@
       <template #defToolbars>
         <NormalToolbar title="プレビュー" @onClick="togglePreview">
           <template #trigger>
-            <svg class="md-editor-icon" aria-hidden="true">
+            <svg class="md-editor-icon markdown-editor-preview-icon" aria-hidden="true">
               <use xlink:href="#md-editor-icon-preview"></use>
             </svg>
             プレビュー
@@ -169,8 +169,13 @@ export default {
 
 .md-editor-toolbar-wrapper .md-editor-toolbar-item {
   display: inline-flex;
+  flex-direction: row;
   align-items: center;
   font-size: 13px;
   flex-shrink: 0;
+}
+
+.md-editor svg.markdown-editor-preview-icon {
+  fill: currentColor;
 }
 </style>

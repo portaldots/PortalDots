@@ -4,6 +4,10 @@
 @import "bootstrap/scss/mixins";
 
 .body-editor-v1 {
+  --bs-body-color: #{$color-text};
+  --bs-secondary-color: #{$color-muted};
+  --bs-tertiary-color: #{$color-muted};
+  --bs-border-color: #{$color-border};
   padding-top: $editor-header-height;
   .navbar {
     background: $color-bg-surface;
