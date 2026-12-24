@@ -48,14 +48,10 @@
         <template v-slot:td="{ row, keyName }">
             <template v-if="keyName === 'type'">
                 {{-- タイプ --}}
-                @{{ {
-    1: '屋内',
-    2: '屋外',
-    3: '特殊場所'
-} [row[keyName]] }}
+                <span v-text="{ 1: '屋内', 2: '屋外', 3: '特殊場所' }[row[keyName]]"></span>
             </template>
             <template v-else>
-                @{{ row[keyName] }}
+                <span v-text="row[keyName]"></span>
             </template>
         </template>
     </data-grid>

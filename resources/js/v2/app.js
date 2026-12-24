@@ -175,5 +175,14 @@ document.addEventListener("turbolinks:load", () => {
   app.use(TurbolinksAdapter);
   app.use(FloatingVue, { delay: 400 });
 
+  // インDOMテンプレートコンパイル時のマスタッシュ記法による式評価を無効化する。
+  // HTML5 パーサーは U+0000 を U+FFFD に置換するため、サーバー出力 HTML 内の文字列が一致することはない。
+  const randomBytes = new Uint8Array(16);
+  if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+    window.crypto.getRandomValues(randomBytes);
+  }
+  const delimiterToken = Array.from(randomBytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  app.config.compilerOptions.delimiters = [`\u0000${delimiterToken}`, `${delimiterToken}\u0000`];
+
   app.mount("#v2-app");
 });

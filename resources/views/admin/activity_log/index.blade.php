@@ -53,10 +53,10 @@
                             <tbody>
                                 <tr>
                                     <td v-if="row[keyName]['old']">
-                                        <pre><code>@{{ row[keyName]['old'] }}</code></pre>
+                                        <pre><code v-text="row[keyName]['old']"></code></pre>
                                     </td>
                                     <td>
-                                        <pre><code>@{{ row[keyName]['attributes'] }}</code></pre>
+                                        <pre><code v-text="row[keyName]['attributes']"></code></pre>
                                     </td>
                                 </tr>
                             </tbody>
@@ -65,7 +65,7 @@
                 </div>
             </template>
             <template v-else>
-                @{{ row[keyName] }}
+                <span v-text="row[keyName]"></span>
             </template>
         </template>
     </data-grid>

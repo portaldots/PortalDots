@@ -121,13 +121,13 @@
         <template v-slot:td="{ row, keyName }">
             <template v-if="keyName === 'participation_type_id' && row[keyName]">
                 {{-- 参加種別 --}}
-                @{{ row[keyName].name }}(ID:@{{ row[keyName].id }})
+                <span v-text="row[keyName].name"></span>(ID:<span v-text="row[keyName].id"></span>)
             </template>
             <template v-else-if="keyName === 'places'">
                 {{-- 使用場所 --}}
                 <template v-for="place in row[keyName]" v-bind:key="place.id">
                     <app-badge primary strong>
-                        @{{ place.name }}
+                        <span v-text="place.name"></span>
                     </app-badge>&nbsp;
                 </template>
             </template>
@@ -135,7 +135,7 @@
                 {{-- タグ --}}
                 <template v-for="tag in row[keyName]" v-bind:key="tag.id">
                     <app-badge primary strong>
-                        @{{ tag.name }}
+                        <span v-text="tag.name"></span>
                     </app-badge>&nbsp;
                 </template>
             </template>
@@ -146,7 +146,7 @@
                     <a v-bind:href="row[keyName].file_url" target="_blank" rel="noopener noreferrer">表示</a>
                 </template>
                 <template v-else-if="row[keyName] && row[keyName].join">
-                    @{{ row[keyName].join(', ') }}
+                    <span v-text="row[keyName].join(', ')"></span>
                 </template>
             </template>
             <template v-else-if="keyName === 'status'">
@@ -157,9 +157,9 @@
             </template>
             <template v-else-if="keyName === 'status_set_by' && row[keyName]">
                 {{-- 登録受理状況設定ユーザー --}}
-                @{{ row[keyName].name_family }} @{{ row[keyName].name_given }}
-                (@{{ row[keyName].student_id }} •
-                ID : @{{ row[keyName].id }})
+                <span v-text="row[keyName].name_family"></span> <span v-text="row[keyName].name_given"></span>
+                (<span v-text="row[keyName].student_id"></span> •
+                ID : <span v-text="row[keyName].id"></span>)
             </template>
             <template v-else-if="row[keyName] === true">
                 <strong>はい</strong>
@@ -168,7 +168,7 @@
                 -
             </template>
             <template v-else>
-                @{{ row[keyName] }}
+                <span v-text="row[keyName]"></span>
             </template>
         </template>
     </data-grid>

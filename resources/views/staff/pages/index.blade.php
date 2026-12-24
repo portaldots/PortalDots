@@ -63,7 +63,7 @@
                 {{-- 閲覧可能なタグ --}}
                 <template v-for="tag in row[keyName]" v-bind:key="tag.id">
                     <app-badge primary strong>
-                        @{{ tag.name }}
+                        <span v-text="tag.name"></span>
                     </app-badge>&nbsp;
                 </template>
                 <span class="text-muted" v-if="row[keyName].length === 0">
@@ -74,7 +74,7 @@
                 {{-- 関連する配布資料 --}}
                 <template v-for="document in row[keyName]" v-bind:key="document.id">
                     <app-badge primary strong>
-                        @{{ document.name }}
+                        <span v-text="document.name"></span>
                     </app-badge>&nbsp;
                 </template>
                 <template v-if="row[keyName].length === 0">
@@ -88,7 +88,7 @@
                 -
             </template>
             <template v-else>
-                @{{ row[keyName] }}
+                <span v-text="row[keyName]"></span>
             </template>
         </template>
     </data-grid>

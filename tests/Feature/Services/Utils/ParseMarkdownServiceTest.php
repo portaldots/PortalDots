@@ -3,6 +3,7 @@
 namespace Tests\Feature\Services\Utils;
 
 use App\Services\Utils\ParseMarkdownService;
+use Illuminate\Support\Facades\Blade;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -106,5 +107,37 @@ class ParseMarkdownServiceTest extends TestCase
         $this->assertStringContainsString('<a href="https://example.com">リンク</a>', $html);
         $this->assertStringContainsString('<img src="/img.png" alt="画像"', $html);
         $this->assertStringContainsString('<table>', $html);
+    }
+
+    #[Test]
+    public function markdownディレクティブはv_preで囲み空文字列では空を返す()
+    {
+        $rendered = Blade::render('@markdown($body)', ['body' => 'テスト {{ 1 + 1 }}']);
+        $this->assertStringStartsWith('<div v-pre>', $rendered);
+        $this->assertStringEndsWith('</div>', $rendered);
+        $this->assertStringContainsString('{{ 1 + 1 }}', $rendered);
+
+        $empty = Blade::render('@markdown($body)', ['body' => '']);
+        $this->assertSame('', $empty);
+    }
+
+    #[Test]
+    public function Bladeテンプレート内にインDOMのVueマスタッシュ記法を残さない()
+    {
+        $iterator = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator(resource_path('views'))
+        );
+
+        foreach ($iterator as $file) {
+            if (!$file->isFile() || !str_ends_with($file->getFilename(), '.blade.php')) {
+                continue;
+            }
+            $content = file_get_contents($file->getPathname());
+            $this->assertStringNotContainsString(
+                '@{{',
+                $content,
+                $file->getPathname() . ' にインDOMマスタッシュ記法が残っています'
+            );
+        }
     }
 }

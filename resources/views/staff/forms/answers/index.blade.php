@@ -106,9 +106,9 @@
         <template v-slot:td="{ row, keyName }">
             <template v-if="keyName === 'circle_id'">
                 {{-- 企画 --}}
-                <b><ruby>@{{ row[keyName].name }}<rt>@{{ row[keyName].name_yomi }}</rt></ruby></b> —
-                <ruby class="text-muted">@{{ row[keyName].group_name }}<rt>@{{ row[keyName].group_name_yomi }}</rt></ruby> (企画ID :
-                @{{ row[keyName].id }})
+                <b><ruby><span v-text="row[keyName].name"></span><rt v-text="row[keyName].name_yomi"></rt></ruby></b> —
+                <ruby class="text-muted"><span v-text="row[keyName].group_name"></span><rt v-text="row[keyName].group_name_yomi"></rt></ruby> (企画ID :
+                <span v-text="row[keyName].id"></span>)
             </template>
             <template v-else-if="keyName.includes('{{ App\GridMakers\AnswersGridMaker::FORM_QUESTIONS_KEY_PREFIX }}')">
                 {{-- フォームへの回答 --}}
@@ -116,11 +116,11 @@
                     <a v-bind:href="row[keyName].file_url" target="_blank" rel="noopener noreferrer">表示</a>
                 </template>
                 <template v-if="row[keyName] && row[keyName].join">
-                    @{{ row[keyName].join(', ') }}
+                    <span v-text="row[keyName].join(', ')"></span>
                 </template>
             </template>
             <template v-else>
-                @{{ row[keyName] }}
+                <span v-text="row[keyName]"></span>
             </template>
         </template>
     </data-grid>
