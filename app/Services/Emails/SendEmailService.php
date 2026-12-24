@@ -6,8 +6,6 @@ namespace App\Services\Emails;
 
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Log;
-use Throwable;
 use App\Eloquents\User;
 use App\Eloquents\Email;
 use App\Mail\Emails\SendEmailServiceMailable;
@@ -54,16 +52,9 @@ class SendEmailService
         foreach ($emails as $email) {
             $now = now();
 
-            // 取得後に別のジョブが処理したメールを送信しないよう、条件付きでロックする。
-            $claimed = Email::whereKey($email->id)
-                ->whereNull('locked_at')
-                ->whereNull('sent_at')
-                ->where('count_failed', '<', self::NUM_RETRY_PER_EMAIL_ADDRESS)
-                ->update(['locked_at' => $now]);
-            if ($claimed === 0) {
-                continue;
-            }
-            $email->refresh();
+            // ロック処理
+            $email->locked_at = $now;
+            $email->save();
 
             try {
                 self::sendEmail(
@@ -77,17 +68,12 @@ class SendEmailService
                 $email->sent_at = $now;
                 $email->locked_at = null;
                 $email->save();
-            } catch (Throwable $e) {
+            } catch (Exception $e) {
                 // 送信失敗したので失敗カウントを1つ追加
                 ++$email->count_failed;
                 ++$count_failed_now;
 
-                // メール本文、宛先や認証情報を含み得る例外メッセージは記録しない。
-                Log::warning('メールの送信に失敗しました。', [
-                    'email_id' => $email->id,
-                    'attempt' => $email->count_failed,
-                    'exception_class' => get_class($e),
-                ]);
+                // TODO: エラーの内容をログに残せたら良さそう
 
                 // ロック解除
                 $email->locked_at = null;
@@ -96,12 +82,12 @@ class SendEmailService
                 // エラーになった場合、次回CRONが起動した時に送信再試行する
             }
 
-            // 現在実行中の runJob で、失敗回数が self::NUM_RETRY_PER_JOB 回に達したら
+            // 現在実行中の runJob で、失敗回数が self::NUM_RETRY_PER_JOB 回を超えたら
             // サーバー側の設定ミスなどが考えられるので、処理を中止する
-            if ($count_failed_now >= self::NUM_RETRY_PER_JOB) {
-                Log::error('メール送信の失敗回数が上限に達したため、今回の処理を中断しました。', [
-                    'failed_count' => $count_failed_now,
-                ]);
+            if ($count_failed_now > self::NUM_RETRY_PER_JOB) {
+                // TODO: 管理者にメールするなりログに書き込むなりする...
+
+                // とりあえず強制終了
                 break;
             }
 
@@ -135,9 +121,14 @@ class SendEmailService
      */
     public static function isServiceOperational()
     {
-        return !Email::whereNull('sent_at')
-                    ->where('count_failed', '=', 0)
+        $emails = Email::whereNull('sent_at')
+                    ->where('count_failed', '===', 0)
                     ->where('created_at', '<', now()->subDay())
-                    ->exists();
+                    ->get();
+
+        if ($emails->isEmpty()) {
+            return true;
+        }
+        return false;
     }
 }
