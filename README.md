@@ -57,7 +57,7 @@ PortalDots(ポータルドット)は、 **学園祭実行委員会と参加企�
 
 ※ もしご不明な点がありましたら、 [PortalDots 公式 LINE アカウント](https://lin.ee/aeee9s9) または **portal-dots at hrgrweb dot com** (at と dot はそれぞれ `@` と `.` に置き換える)にてサポートいたします。お気軽にご連絡ください。
 
-1. PHP(8.0 以上)、MySQL(5.7 以上) が利用できるサーバーを用意します。 [ロリポップ！レンタルサーバー](https://lolipop.jp/) ライトプラン、[コアサーバー](https://www.coreserver.jp/) CORE-X、[さくらのレンタルサーバ](https://www.sakura.ne.jp/) スタンダードプランでの動作を確認しています。
+1. PHP(8.3 以上)、MySQL(5.7 以上) が利用できるサーバーを用意します。 [ロリポップ！レンタルサーバー](https://lolipop.jp/) ライトプラン、[コアサーバー](https://www.coreserver.jp/) CORE-X、[さくらのレンタルサーバ](https://www.sakura.ne.jp/) スタンダードプランでの動作を確認しています。
 1. PortalDots をダウンロードします。 **[ここをクリックすると最新バージョンをダウンロードできます](https://releases.portaldots.com/downloads/latest.zip?major_version=5)**
 1. 展開した ZIP ファイルの中身をサーバーにアップロードします。
     - **注意 (macOS を利用の場合)** — ZIP ファイルを展開した後、Finder 上でキーボードの<kbd>command</kbd> + <kbd>shift</kbd> + <kbd>.(ピリオド)</kbd>キーを押すと、不可視ファイル(半透明のファイル)が表示されます。サーバー上には、 **この不可視ファイルも含めてアップロードしてください** 。
@@ -130,7 +130,7 @@ PortalDots では、新規機能・既存機能改良の提案、バグの報告
 
 ### 開発環境セットアップ方法
 
-Git、PHP(8.0 以上)、Node.js、Yarn、Docker がセットアップ済みである必要があります。
+Git、PHP(8.3 以上)、Node.js(`^20.19.0 || ^22.13.0 || >=24.0.0`)、Yarn(1.x)、Docker がセットアップ済みである必要があります。
 
 セットアップが完了した後、以下のコマンドを順番に実行してください。
 
