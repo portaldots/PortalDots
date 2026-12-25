@@ -249,6 +249,10 @@ class AttachmentResponseSecurityTest extends TestCase
     {
         $response->assertOk();
         $response->assertHeader('X-Content-Type-Options', 'nosniff');
+        $cacheControl = strtolower((string) $response->headers->get('Cache-Control', ''));
+        $this->assertStringContainsString('private', $cacheControl);
+        $this->assertStringContainsString('no-store', $cacheControl);
+        $this->assertStringNotContainsString('public', $cacheControl);
         $contentDisposition = (string) $response->headers->get('Content-Disposition', '');
         $this->assertStringStartsWith(
             'attachment;',
@@ -265,6 +269,10 @@ class AttachmentResponseSecurityTest extends TestCase
     {
         $response->assertOk();
         $response->assertHeader('X-Content-Type-Options', 'nosniff');
+        $cacheControl = strtolower((string) $response->headers->get('Cache-Control', ''));
+        $this->assertStringContainsString('private', $cacheControl);
+        $this->assertStringContainsString('no-store', $cacheControl);
+        $this->assertStringNotContainsString('public', $cacheControl);
         $contentDisposition = strtolower((string) $response->headers->get('Content-Disposition', ''));
         $this->assertStringNotContainsString(
             'attachment',

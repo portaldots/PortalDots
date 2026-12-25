@@ -98,22 +98,27 @@ class SafeFileResponseService
     private const SNIFF_BYTES = 4096;
 
     /**
-     * 拡張子・実ファイルの MIME タイプ・ファイル冒頭の中身を確認し、
+     * 拡張子・実ファイルの MIME タイプ・ファイル先頭 4096 バイト内の中身を確認し、
      * スクリプトが動きうる形式は強制ダウンロード、それ以外はインライン表示で返す。
-     * いずれの場合も X-Content-Type-Options: nosniff を付与する。
+     * いずれの場合も X-Content-Type-Options: nosniff と Cache-Control: private, no-store を付与する。
      */
     public function makeResponse(string $fullPath, ?string $originalExtension = null): BinaryFileResponse
     {
         if ($this->shouldForceDownload($fullPath, $originalExtension)) {
-            return response()->download($fullPath, basename($fullPath), [
+            $response = response()->download($fullPath, basename($fullPath), [
                 'Content-Type' => 'application/octet-stream',
+                'X-Content-Type-Options' => 'nosniff',
+            ]);
+        } else {
+            $response = response()->file($fullPath, [
                 'X-Content-Type-Options' => 'nosniff',
             ]);
         }
 
-        return response()->file($fullPath, [
-            'X-Content-Type-Options' => 'nosniff',
-        ]);
+        // BinaryFileResponse のコンストラクタが既定で public を付与するため生成後に上書きする
+        $response->headers->set('Cache-Control', 'private, no-store');
+
+        return $response;
     }
 
     public function shouldForceDownload(string $fullPath, ?string $originalExtension = null): bool
@@ -139,7 +144,7 @@ class SafeFileResponseService
             return false;
         }
 
-        return $this->hasDangerousMarkupPrefix($fullPath);
+        return $this->containsDangerousMarkupInHead($fullPath);
     }
 
     private function isDangerousExtension(?string $extension): bool
@@ -198,7 +203,10 @@ class SafeFileResponseService
             || str_contains($mime, 'svg');
     }
 
-    private function hasDangerousMarkupPrefix(string $fullPath): bool
+    /**
+     * ファイル先頭 SNIFF_BYTES バイト内に危険な HTML・SVG・XML のマークアップが含まれるか判定する
+     */
+    private function containsDangerousMarkupInHead(string $fullPath): bool
     {
         $handle = @fopen($fullPath, 'rb');
         if ($handle === false) {
