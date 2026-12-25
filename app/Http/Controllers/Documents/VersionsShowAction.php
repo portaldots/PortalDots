@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Eloquents\Document;
 use App\Eloquents\DocumentVersion;
 use App\Services\Circles\SelectorService;
+use App\Services\Utils\SafeFileResponseService;
 
 class VersionsShowAction extends Controller
 {
@@ -21,8 +22,11 @@ class VersionsShowAction extends Controller
         $this->selectorService = $selectorService;
     }
 
-    public function __invoke(Document $document, DocumentVersion $version)
-    {
+    public function __invoke(
+        Document $document,
+        DocumentVersion $version,
+        SafeFileResponseService $safeFileResponseService
+    ) {
         $isVisible = Document::whereKey($document->id)
             ->visibleTo(Auth::user(), $this->selectorService->getCircle())
             ->exists();
@@ -32,6 +36,9 @@ class VersionsShowAction extends Controller
             return;
         }
 
-        return response()->file(Storage::path($version->path));
+        $path = Storage::path($version->path);
+        abort_if(!is_file($path), 404);
+
+        return $safeFileResponseService->makeResponse($path, $version->extension);
     }
 }

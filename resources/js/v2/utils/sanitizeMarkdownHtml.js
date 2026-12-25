@@ -6,6 +6,10 @@ const { filterXSS, getDefaultWhiteList, safeAttrValue } = xss;
 // 公開画面（ParseMarkdownService）に合わせて iframe や危険な要素・属性・URL を除去する
 const COMMON_SAFE_ATTRS = ["id", "class", "title", "dir", "lang", "data-line"];
 
+const CSS_WHITE_LIST = {
+  "text-align": true,
+};
+
 function buildWhiteList() {
   const base = getDefaultWhiteList();
   const list = {};
@@ -15,6 +19,8 @@ function buildWhiteList() {
   }
 
   list.a = Array.from(new Set([...(list.a || []), "rel"]));
+  list.th = Array.from(new Set([...(list.th || []), "style"]));
+  list.td = Array.from(new Set([...(list.td || []), "style"]));
 
   return list;
 }
@@ -43,6 +49,9 @@ function isAllowedGeneralUrl(value) {
 export default function sanitizeMarkdownHtml(html) {
   return filterXSS(html || "", {
     whiteList: WHITE_LIST,
+    css: {
+      whiteList: CSS_WHITE_LIST,
+    },
     stripIgnoreTag: true,
     stripIgnoreTagBody: ["script", "style"],
     onTagAttr(tag, name, value) {

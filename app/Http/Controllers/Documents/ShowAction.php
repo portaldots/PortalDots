@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Controller;
 use App\Eloquents\Document;
 use App\Services\Circles\SelectorService;
+use App\Services\Utils\SafeFileResponseService;
 
 class ShowAction extends Controller
 {
@@ -20,7 +21,7 @@ class ShowAction extends Controller
         $this->selectorService = $selectorService;
     }
 
-    public function __invoke(Document $document)
+    public function __invoke(Document $document, SafeFileResponseService $safeFileResponseService)
     {
         $isVisible = Document::whereKey($document->id)
             ->visibleTo(Auth::user(), $this->selectorService->getCircle())
@@ -31,6 +32,9 @@ class ShowAction extends Controller
             return;
         }
 
-        return response()->file(Storage::path($document->path));
+        $path = Storage::path($document->path);
+        abort_if(!is_file($path), 404);
+
+        return $safeFileResponseService->makeResponse($path, $document->extension);
     }
 }
