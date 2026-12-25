@@ -49,14 +49,33 @@ class SafeFileResponseServiceTest extends TestCase
 
     private function sampleJpegBytes(bool $withXmp = false): string
     {
-        $xmp = $withXmp
-            ? "\xFF\xE1" . pack('n', 92) . "http://ns.adobe.com/xap/1.0/\x00"
-                . '<?xml version="1.0"?><x:xmpmeta><rdf:RDF><svg/></rdf:RDF></x:xmpmeta>'
-            : '';
+        $xmp = '';
+        if ($withXmp) {
+            $xmpBody = "http://ns.adobe.com/xap/1.0/\x00"
+                . '<?xml version="1.0"?><x:xmpmeta><rdf:RDF><svg/></rdf:RDF></x:xmpmeta>';
+            $xmp = "\xFF\xE1" . pack('n', strlen($xmpBody) + 2) . $xmpBody;
+        }
 
         return "\xFF\xD8\xFF\xE0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00"
             . $xmp
             . "\xFF\xD9";
+    }
+
+    private function samplePngWithXmpInHeadBytes(): string
+    {
+        $chunk = static function (string $type, string $data): string {
+            return pack('N', strlen($data)) . $type . $data . pack('N', crc32($type . $data));
+        };
+        $ihdr = pack('NNCCCCC', 1, 1, 8, 2, 0, 0, 0);
+        $itxt = "XML:com.adobe.xmp\x00\x00\x00\x00\x00"
+            . '<?xml version="1.0"?><x:xmpmeta><html/></x:xmpmeta>';
+        $idat = (string) gzcompress("\x00\x00\x00\x00");
+
+        return "\x89PNG\r\n\x1A\n"
+            . $chunk('IHDR', $ihdr)
+            . $chunk('iTXt', $itxt)
+            . $chunk('IDAT', $idat)
+            . $chunk('IEND', '');
     }
 
     private function sampleGifBytes(): string
@@ -110,9 +129,8 @@ class SafeFileResponseServiceTest extends TestCase
     #[Test]
     public function JPEGとGIFとWebPおよびXMPメタデータ付き画像とPDFはインライン表示される(): void
     {
-        $pngBytes = file_get_contents(base_path('tests/TestFile.png'));
-        $this->assertNotFalse($pngBytes);
-        $pngWithXmp = $pngBytes . '<?xml version="1.0"?><x:xmpmeta><html/></x:xmpmeta>';
+        $pngWithXmp = $this->samplePngWithXmpInHeadBytes();
+        $this->assertLessThan(4096, strlen($pngWithXmp));
 
         $cases = [
             'photo.jpg' => $this->sampleJpegBytes(false),
