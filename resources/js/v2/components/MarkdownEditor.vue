@@ -9,13 +9,18 @@
       :toolbars="toolbars"
       :footers="footers"
       :theme="colorScheme"
+      :sanitize="sanitizeHtml"
       no-iconfont
+      no-katex
+      no-mermaid
+      no-echarts
+      no-highlight
       ref="editorRef"
     >
       <template #defToolbars>
         <NormalToolbar title="プレビュー" @onClick="togglePreview">
           <template #trigger>
-            <svg class="md-editor-icon" aria-hidden="true">
+            <svg class="md-editor-icon markdown-editor-preview-icon" aria-hidden="true">
               <use xlink:href="#md-editor-icon-preview"></use>
             </svg>
             プレビュー
@@ -38,8 +43,14 @@ import { MdEditor, NormalToolbar, config } from "md-editor-v3";
 import "md-editor-v3/lib/style.css";
 import JA_JP from "@vavt/md-editor-extension/dist/locale/jp-JP";
 import MarkdownEditorIcons from "./MarkdownEditorIcons.vue";
+import sanitizeMarkdownHtml from "../utils/sanitizeMarkdownHtml";
 
 config({
+  // 公開画面（ParseMarkdownService）と同じく安全な HTML をプレビュー描画するため有効化し、
+  // 必ず sanitizeMarkdownHtml を通して危険な要素・属性を除去する
+  markdownItConfig(mdit) {
+    mdit.set({ html: true });
+  },
   editorConfig: {
     languageUserDefined: {
       "ja-JP": {
@@ -150,6 +161,9 @@ export default {
     togglePreview() {
       this.$refs.editorRef.togglePreview();
     },
+    sanitizeHtml(html) {
+      return sanitizeMarkdownHtml(html);
+    },
   },
 };
 </script>
@@ -169,8 +183,13 @@ export default {
 
 .md-editor-toolbar-wrapper .md-editor-toolbar-item {
   display: inline-flex;
+  flex-direction: row;
   align-items: center;
   font-size: 13px;
   flex-shrink: 0;
+}
+
+.md-editor svg.markdown-editor-preview-icon {
+  fill: currentColor;
 }
 </style>

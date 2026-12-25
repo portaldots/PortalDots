@@ -3,6 +3,12 @@
 
 define('LARAVEL_START', microtime(true));
 
+// 古い PHP でも動作する必要があるため、新しい構文を使わないこと。
+if (PHP_VERSION_ID < 80300) {
+    fwrite(STDERR, 'PortalDots を利用するには PHP 8.3 以上が必要です。現在の PHP: ' . PHP_VERSION . PHP_EOL);
+    exit(1);
+}
+
 /*
 |--------------------------------------------------------------------------
 | Register The Auto Loader

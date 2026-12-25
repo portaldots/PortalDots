@@ -5,7 +5,7 @@
     class="form-item"
   >
     <template v-slot:content>
-      <div class="form-group mb-0">
+      <div class="mb-0">
         <h2 class="heading">{{ name }}</h2>
         <div v-html="description_html" />
       </div>
@@ -23,7 +23,7 @@
 </template>
 
 <script>
-import { marked } from "marked";
+import renderMarkdown from "../../renderMarkdown";
 import FormItem from "./FormItem.vue";
 import EditPanel from "./EditPanel.vue";
 import { GET_QUESTION_BY_ID } from "../../store/editor";
@@ -50,7 +50,7 @@ export default {
     },
     description_html() {
       const { description } = this.question;
-      return marked(description || "");
+      return renderMarkdown(description);
     },
   },
 };

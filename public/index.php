@@ -7,6 +7,31 @@ define('LARAVEL_START', microtime(true));
 
 /*
 |--------------------------------------------------------------------------
+| PHP バージョンの確認
+|--------------------------------------------------------------------------
+|
+| サーバーの PHP が古い場合、ライブラリを読み込む前に対処方法を表示して終了する。
+| この処理は古い PHP でも動作する必要があるため、新しい構文を使わないこと。
+|
+*/
+
+if (PHP_VERSION_ID < 80300) {
+    http_response_code(503);
+    header('Content-Type: text/html; charset=UTF-8');
+    header('Cache-Control: no-store');
+    echo '<!doctype html><html lang="ja"><head><meta charset="utf-8">'
+        . '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        . '<title>PHP のバージョンを変更してください</title></head>'
+        . '<body><h1>PHP のバージョンを変更してください</h1>'
+        . '<p>この PortalDots を利用するには PHP 8.3 以上が必要です。</p>'
+        . '<p>サーバーの管理画面で PHP のバージョンを 8.3 以上に変更してから、このページを再読み込みしてください。'
+        . '保存されているデータは変更されていません。</p>'
+        . '</body></html>';
+    exit;
+}
+
+/*
+|--------------------------------------------------------------------------
 | Check If The Application Is Under Maintenance
 |--------------------------------------------------------------------------
 |

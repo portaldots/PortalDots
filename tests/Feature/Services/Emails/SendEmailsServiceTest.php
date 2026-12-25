@@ -29,17 +29,13 @@ class SendEmailsServiceTest extends TestCase
         CarbonImmutable::setTestNowAndTimezone(new CarbonImmutable('2020-02-02 20:20:20'));
     }
 
-    /**
-     * @test
-     */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function isServiceOperational_配信予約がない場合はtrueを返す()
     {
         $this->assertTrue($this->sendEmailService->isServiceOperational());
     }
 
-    /**
-     * @test
-     */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function isServiceOperational_配信予約されたメールが配信されているときはtrueを返す()
     {
         // 送信済みメール
@@ -52,9 +48,7 @@ class SendEmailsServiceTest extends TestCase
         $this->assertTrue($this->sendEmailService->isServiceOperational());
     }
 
-    /**
-     * @test
-     */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function isServiceOperational_配信予約から24時間以上経過してもメールが送信されていないときにfalseを返す()
     {
         // 送信済みメール
