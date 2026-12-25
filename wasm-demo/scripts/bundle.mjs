@@ -20,7 +20,8 @@ export async function buildBrowser(siteBase = process.env.SITE_BASE || '/') {
   await build({
     entryPoints: [join(demo, 'src/php-worker.js'), join(demo, 'src/landing.js')],
     outdir: dist, bundle: true, format: 'esm', splitting: true, platform: 'browser',
-    external: ['worker_threads'], loader: { '.wasm': 'file' }, assetNames: 'assets/[name]-[hash]', plugins: [only83],
+    // Emscripten's php_8_3.js only requires 'worker_threads' and 'events' under ENVIRONMENT_IS_NODE; browser builds use its inline EventEmitter.
+    external: ['worker_threads', 'events'], loader: { '.wasm': 'file' }, assetNames: 'assets/[name]-[hash]', plugins: [only83],
     define: { 'process.env.NODE_ENV': '"production"' },
   });
   await cp(join(demo, 'src/service-worker.js'), join(dist, 'service-worker.js'));

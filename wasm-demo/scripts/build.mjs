@@ -43,7 +43,7 @@ await writeFile(join(demo, '.scratch/resources.json'), JSON.stringify({
 await rm(app, { recursive: true, force: true });
 await mkdir(app, { recursive: true });
 for (const entry of ['app', 'bootstrap', 'config', 'database', 'resources', 'routes', 'public',
-  'lang', 'artisan', 'composer.json', 'composer.lock', 'package.json', 'yarn.lock', 'vite.config.mjs']) {
+  'lang', 'updater', 'artisan', 'composer.json', 'composer.lock', 'package.json', 'yarn.lock', 'vite.config.mjs']) {
   await cp(join(root, entry), join(app, entry), { recursive: true });
 }
 // Never package a checkout's cached configuration, sessions, views, logs, or uploads.
@@ -167,7 +167,7 @@ await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 await run('docker', ['run', '--rm', '--name', phpName, ...mount, '-w', relativeApp, image,
   'zip', '-q', '-r', '/src/wasm-demo/dist/portaldots.zip',
-  'app', 'bootstrap', 'config', 'database', 'resources/views', 'lang', 'routes', 'vendor',
+  'app', 'bootstrap', 'config', 'database', 'resources/views', 'lang', 'routes', 'updater/bootstrap.php', 'updater/src', 'vendor',
   'public', 'storage', '.env', 'composer.json', 'composer.lock', '-x', '*/.gitignore', '*/.gitkeep', '*.map', '*/tests/*', '*/Tests/*', '*/docs/*', '*/.git/*', '*.md']);
 await buildBrowser(siteBase);
 
