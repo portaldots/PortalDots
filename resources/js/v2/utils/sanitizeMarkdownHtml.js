@@ -7,7 +7,7 @@ const { filterXSS, getDefaultWhiteList, safeAttrValue } = xss;
 const COMMON_SAFE_ATTRS = ["id", "class", "title", "dir", "lang", "data-line"];
 
 const CSS_WHITE_LIST = {
-  "text-align": true,
+  "text-align": /^(?:left|center|right)$/,
 };
 
 function buildWhiteList() {

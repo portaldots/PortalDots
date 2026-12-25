@@ -208,6 +208,129 @@ class DocumentResponseSecurityTest extends TestCase
         }
     }
 
+    #[Test]
+    public function 現行版と旧版でDB拡張子が異なる場合はそれぞれの版の拡張子で判定される(): void
+    {
+        $pngBytes = $this->samplePngBytes();
+        Storage::put('documents/current.bin', $pngBytes);
+        Storage::put('documents/old.bin', $pngBytes);
+
+        // 現行版は安全な png、旧版は危険な svg
+        $doc1 = factory(Document::class)->create([
+            'path' => 'documents/current.bin',
+            'size' => strlen($pngBytes),
+            'extension' => 'png',
+            'is_public' => true,
+            'audience' => 'everyone',
+        ]);
+        $ver1 = DocumentVersion::create([
+            'document_id' => $doc1->id,
+            'version' => 1,
+            'path' => 'documents/old.bin',
+            'size' => strlen($pngBytes),
+            'extension' => 'svg',
+            'uploaded_by' => $this->staff->id,
+        ]);
+
+        $this->assertSafeInline(
+            $this->actingAs($this->user)->get(route('documents.show', ['document' => $doc1])),
+            'image/png'
+        );
+        $this->assertForcedDownload(
+            $this->actingAs($this->user)->get(route('documents.versions.show', [
+                'document' => $doc1,
+                'version' => $ver1,
+            ]))
+        );
+        $this->assertSafeInline(
+            $this->actingAs($this->staff)->withSession(['staff_authorized' => true])
+                ->get(route('staff.documents.show', ['document' => $doc1])),
+            'image/png'
+        );
+        $this->assertForcedDownload(
+            $this->actingAs($this->staff)->withSession(['staff_authorized' => true])
+                ->get(route('staff.documents.versions.show', [
+                    'document' => $doc1,
+                    'version' => $ver1,
+                ]))
+        );
+
+        // 逆の組み合わせ: 現行版は危険な svg、旧版は安全な png
+        $doc2 = factory(Document::class)->create([
+            'path' => 'documents/current.bin',
+            'size' => strlen($pngBytes),
+            'extension' => 'svg',
+            'is_public' => true,
+            'audience' => 'everyone',
+        ]);
+        $ver2 = DocumentVersion::create([
+            'document_id' => $doc2->id,
+            'version' => 1,
+            'path' => 'documents/old.bin',
+            'size' => strlen($pngBytes),
+            'extension' => 'png',
+            'uploaded_by' => $this->staff->id,
+        ]);
+
+        $this->assertForcedDownload(
+            $this->actingAs($this->user)->get(route('documents.show', ['document' => $doc2]))
+        );
+        $this->assertSafeInline(
+            $this->actingAs($this->user)->get(route('documents.versions.show', [
+                'document' => $doc2,
+                'version' => $ver2,
+            ])),
+            'image/png'
+        );
+        $this->assertForcedDownload(
+            $this->actingAs($this->staff)->withSession(['staff_authorized' => true])
+                ->get(route('staff.documents.show', ['document' => $doc2]))
+        );
+        $this->assertSafeInline(
+            $this->actingAs($this->staff)->withSession(['staff_authorized' => true])
+                ->get(route('staff.documents.versions.show', [
+                    'document' => $doc2,
+                    'version' => $ver2,
+                ])),
+            'image/png'
+        );
+    }
+
+    #[Test]
+    public function 実ファイルが存在しない配布資料は全4エンドポイントで404になる(): void
+    {
+        $document = factory(Document::class)->create([
+            'path' => 'documents/missing_current.pdf',
+            'size' => 10,
+            'extension' => 'pdf',
+            'is_public' => true,
+            'audience' => 'everyone',
+        ]);
+        $version = DocumentVersion::create([
+            'document_id' => $document->id,
+            'version' => 1,
+            'path' => 'documents/missing_v1.pdf',
+            'size' => 10,
+            'extension' => 'pdf',
+            'uploaded_by' => $this->staff->id,
+        ]);
+
+        $this->actingAs($this->user)
+            ->get(route('documents.show', ['document' => $document]))
+            ->assertNotFound();
+        $this->actingAs($this->user)
+            ->get(route('documents.versions.show', ['document' => $document, 'version' => $version]))
+            ->assertNotFound();
+        $this->actingAs($this->staff)
+            ->withSession(['staff_authorized' => true])
+            ->get(route('staff.documents.show', ['document' => $document]))
+            ->assertNotFound();
+        $this->actingAs($this->staff)
+            ->withSession(['staff_authorized' => true])
+            ->get(route('staff.documents.versions.show', ['document' => $document, 'version' => $version]))
+            ->assertNotFound();
+    }
+
     private function assertForcedDownload($response): void
     {
         $response->assertOk();
