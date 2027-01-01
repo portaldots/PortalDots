@@ -36,7 +36,7 @@
         "globals": "^17.14.0",
         "laravel-vite-plugin": "^3.2.1",
         "lodash": "^4.17.23",
-        "sass": "^1.108.2",
+        "sass": "^2.3.0",
         "vite": "^8.4.0",
         "vue-eslint-parser": "^10.4.2"
     },
